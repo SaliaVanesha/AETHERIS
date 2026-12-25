@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHERIS — Wandering Hour Glass Chronometer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cinzel', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Multi-layered Frosted Glassmorphism Surfaces */
+    .glass-panel {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        rgba(255, 255, 255, 0.025) 100%
+      );
+      backdrop-filter: blur(26px) saturate(165%);
+      -webkit-backdrop-filter: blur(26px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 0 24px rgba(255, 255, 255, 0.02);
+    }
+
+    .glass-pill {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .glass-inset {
+      background: rgba(8, 12, 20, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Custom Sleek Range Slider */
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.1);
+      height: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffffff, #93c5fd);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 14px rgba(147, 197, 253, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"].glass-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    @keyframes slowFloat {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(18px, -14px) scale(1.04); }
+    }
+
+    .orb-float {
+      animation: slowFloat 14s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-[#06080e] text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden relative selection:bg-sky-400/30 selection:text-white">
+
+  <!-- Ambient Cosmic Glass Refraction Orbs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+    <!-- Primary Dynamic Tint Orb -->
+    <div id="orb-primary" class="orb-float absolute -top-24 -left-24 w-[520px] h-[520px] rounded-full blur-[120px] opacity-45 transition-colors duration-1000"
+         style="background: radial-gradient(circle, rgba(56, 189, 248, 0.55), rgba(30, 58, 138, 0.1) 70%);"></div>
+    <!-- Secondary Warm Specular Orb -->
+    <div id="orb-secondary" class="orb-float absolute bottom-[-10%] right-[-5%] w-[560px] h-[560px] rounded-full blur-[130px] opacity-40 transition-colors duration-1000"
+         style="animation-delay: -6s; background: radial-gradient(circle, rgba(245, 158, 11, 0.42), rgba(15, 23, 42, 0.05) 70%);"></div>
+    <!-- Subtle Geometric Grid Overlay -->
+    <div class="absolute inset-0 opacity-[0.035]"
+         style="background-image: linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px); background-size: 64px 64px;"></div>
+  </div>
+
+  <!-- Frosted Glass Header Navigation -->
+  <header class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pt-5">
+    <nav class="glass-panel rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <!-- Brand Identity & Custom SVG Emblem -->
+      <div class="flex items-center gap-3.5">
+        <div class="relative w-10 h-10 rounded-xl glass-pill flex items-center justify-center shadow-lg">
+          <!-- Custom AETHERIS Planetary Orbit SVG Logo -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 32 32" fill="none">
+            <defs>
+              <linearGradient id="aetheris-grad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="50%" stop-color="#7dd3fc" />
+                <stop offset="100%" stop-color="#fbbf24" />
+              </linearGradient>
+            </defs>
+            <!-- Outer Sapphire Case Ring -->
+            <circle cx="16" cy="16" r="12.5" stroke="url(#aetheris-grad)" stroke-width="1.4" stroke-opacity="0.85" />
+            <!-- Tri-Orbital Planetary Carrier -->
+            <path d="M16 7.2L23.6 20.4H8.4L16 7.2Z" stroke="url(#aetheris-grad)" stroke-width="1.2" stroke-linejoin="round" stroke-opacity="0.7" />
+            <!-- Three Satellite Hour Discs -->
+            <circle cx="16" cy="7.2" r="2.4" fill="#090d16" stroke="#7dd3fc" stroke-width="1.3" />
+            <circle cx="23.6" cy="20.4" r="2.4" fill="#090d16" stroke="#ffffff" stroke-width="1.3" />
+            <circle cx="8.4" cy="20.4" r="2.4" fill="#090d16" stroke="#fbbf24" stroke-width="1.3" />
+            <!-- Central Pinion Jewel -->
+            <circle cx="16" cy="16" r="2" fill="url(#aetheris-grad)" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-serif text-lg sm:text-xl font-semibold tracking-[0.22em] text-white">AETHERIS</span>
+            <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-[0.2em] px-2 py-0.5 rounded-full bg-white/10 text-sky-200 border border-white/15">
+              CALIBRE AE-01
+            </span>
+          </div>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-slate-400">Wandering Hour Glass Chronometer</p>
+        </div>
+      </div>
+
+      <!-- Crystal Finish Selector & Live Sync Status -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <!-- Crystal Tint Pills -->
+        <div class="hidden md:flex items-center gap-1.5 glass-inset p-1 rounded-xl">
+          <button data-theme="sapphire" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white/15 text-white border border-white/20 transition cursor-pointer">
+            Sapphire
+          </button>
+          <button data-theme="amber" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">
+            Amber Crystal
+          </button>
+          <button data-theme="obsidian" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">
+            Smoked Glass
+          </button>
+          <button data-theme="rose" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">
+            Rose Quartz
+          </button>
+        </div>
+
+        <!-- Live Real-Time Sync Pill -->
+        <button id="btn-live-sync" class="glass-pill px-3.5 py-2 rounded-xl text-xs font-medium text-emerald-300 flex items-center gap-2 hover:bg-white/10 transition cursor-pointer" title="Synchronized to your system clock">
+          <span id="live-dot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399] animate-pulse"></span>
+          <span id="live-status-text" class="tracking-wide">LIVE SYNC</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Stage: Frosted Sapphire Timepiece & Glass Telemetry -->
+  <main class="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+    <!-- Left / Center: Glass Wandering Hour Watch Canvas (7 Columns) -->
+    <div class="lg:col-span-7 flex flex-col items-center justify-center">
+      <div class="relative w-full max-w-[530px] aspect-square flex items-center justify-center">
+        <!-- Translucent Glass Halo Ring Behind Case -->
+        <div class="absolute inset-3 rounded-full glass-panel opacity-60 pointer-events-none"></div>
+
+        <!-- Watch Canvas Container -->
+        <div id="watch-container" class="relative w-full h-full flex items-center justify-center select-none">
+          <canvas id="watch-canvas" class="w-full h-full block rounded-full cursor-grab active:cursor-grabbing"></canvas>
+        </div>
+      </div>
+
+      <!-- Mobile Crystal Tint Switcher -->
+      <div class="flex md:hidden items-center justify-center gap-1.5 glass-panel p-1.5 rounded-2xl mt-4">
+        <button data-theme="sapphire" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-medium bg-white/15 text-white border border-white/20 transition cursor-pointer">
+          Sapphire
+        </button>
+        <button data-theme="amber" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">
+          Amber
+        </button>
+        <button data-theme="obsidian" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">
+          Smoked
+        </button>
+        <button data-theme="rose" class="theme-btn px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer">
+          Rose
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Frosted Glass Chronometer Readout & Precision Controls (5 Columns) -->
+    <div class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- Primary Glass Telemetry Card -->
+      <section class="glass-panel rounded-3xl p-6 relative overflow-hidden">
+        <!-- Top Specular Edge Highlight -->
+        <div class="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent"></div>
+
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-slate-300">Local Chronometer</span>
+          <span id="timezone-badge" class="text-[11px] font-mono px-2.5 py-0.5 rounded-full glass-inset text-sky-300">
+            UTC
+          </span>
+        </div>
+
+        <!-- Digital Time & Date Display -->
+        <div class="flex items-baseline justify-between gap-4">
+          <div>
+            <div id="digital-time" class="font-mono text-4xl sm:text-5xl font-semibold tracking-tight text-white drop-shadow">
+              10:09<span class="text-xl text-sky-300 font-normal ml-1.5">PM</span>
+            </div>
+            <p id="date-display" class="text-xs sm:text-sm text-slate-300 mt-1.5 font-light tracking-wide">
+              Wednesday, December 16, 2026
+            </p>
+          </div>
+          <div class="text-right font-mono glass-inset px-3 py-2 rounded-2xl">
+            <div class="text-[10px] uppercase tracking-widest text-slate-400">Sec</div>
+            <div id="seconds-display" class="text-xl font-medium text-white">00.0</div>
+          </div>
+        </div>
+
+        <!-- Planetary Satellite Status Grid -->
+        <div class="grid grid-cols-3 gap-3 mt-6 pt-5 border-t border-white/10">
+          <div class="glass-inset rounded-2xl p-3 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Active Disc</div>
+            <div id="stat-disc" class="font-mono text-xs sm:text-sm font-semibold text-sky-300 mt-1">DISC I</div>
+          </div>
+          <div class="glass-inset rounded-2xl p-3 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Minute Arc</div>
+            <div id="stat-minute" class="font-mono text-xs sm:text-sm font-semibold text-white mt-1">09 / 60</div>
+          </div>
+          <div class="glass-inset rounded-2xl p-3 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-slate-400">Next Hour</div>
+            <div id="stat-next" class="font-mono text-xs sm:text-sm font-semibold text-amber-300 mt-1">11 → 00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Crown & Time Calibration Glass Card -->
+      <section class="glass-panel rounded-3xl p-6 relative overflow-hidden">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-300"></span>
+            <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-200">Crown Time Calibration</h2>
+          </div>
+          <button id="btn-reset-live" class="px-3 py-1 rounded-xl text-[11px] font-medium glass-pill text-sky-200 hover:bg-white/15 transition cursor-pointer">
+            Sync Live Time
+          </button>
+        </div>
+
+        <!-- 12-Hour Smooth Scrubber -->
+        <div class="space-y-2.5 mb-5">
+          <div class="flex justify-between text-[11px] font-mono text-slate-400">
+            <span>12:00</span>
+            <span>03:00</span>
+            <span>06:00</span>
+            <span>09:00</span>
+            <span>12:00</span>
+          </div>
+          <input id="time-scrubber" type="range" min="0" max="43200" step="1" value="0" class="w-full glass-slider" />
+        </div>
+
+        <!-- Motion Speed Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-play-pause" class="px-4 py-2 rounded-xl text-xs font-medium glass-pill text-white hover:bg-white/15 transition flex items-center gap-2 cursor-pointer">
+            <span id="play-icon" class="text-[10px]">❚❚</span>
+            <span id="play-text">Running</span>
+          </button>
+
+          <div class="flex items-center gap-1 glass-inset p-1 rounded-xl">
+            <button data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-white/20 text-white border border-white/20 transition cursor-pointer">1x</button>
+            <button data-speed="60" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-white transition cursor-pointer">60x</button>
+            <button data-speed="600" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-white transition cursor-pointer">600x</button>
+            <button data-speed="3600" class="speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-white transition cursor-pointer">3600x</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Minimal Frosted Glass Footer with Credit -->
+  <footer class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 pb-5 pt-2">
+    <div class="glass-panel rounded-2xl px-5 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-serif tracking-[0.2em] text-slate-200 font-medium">AETHERIS</span>
+        <span class="text-white/20">|</span>
+        <span class="text-[11px] text-slate-400">Automatic Planetary Wandering Hour</span>
+      </div>
+      <div class="text-[11px] tracking-wider text-slate-300 font-medium">
+        Credit by <span class="text-white font-semibold tracking-wide">Salia Vanesha</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      /**
+       * ============================================================================
+       * AETHERIS CALIBRE AE-01 — GLASSMORPHISM WANDERING HOUR ENGINE
+       * ============================================================================
+       * Synchronizes automatically to the user's real-time local system clock on load.
+       * Features three translucent frosted-glass planetary hour satellites orbiting
+       * a central skeletonized carrier and sweeping along a curved 00–60 minute track.
+       * ============================================================================
+       */
+
+      const canvas = document.getElementById('watch-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // Offscreen cached glass-guilloché dial texture
+      const dialCacheCanvas = document.createElement('canvas');
+      const dCtx = dialCacheCanvas.getContext('2d');
+
+      // UI References
+      const digitalTimeEl = document.getElementById('digital-time');
+      const dateDisplayEl = document.getElementById('date-display');
+      const secondsDisplayEl = document.getElementById('seconds-display');
+      const timezoneBadgeEl = document.getElementById('timezone-badge');
+      const statDiscEl = document.getElementById('stat-disc');
+      const statMinuteEl = document.getElementById('stat-minute');
+      const statNextEl = document.getElementById('stat-next');
+      const timeScrubber = document.getElementById('time-scrubber');
+      const btnLiveSync = document.getElementById('btn-live-sync');
+      const btnResetLive = document.getElementById('btn-reset-live');
+      const liveDot = document.getElementById('live-dot');
+      const liveStatusText = document.getElementById('live-status-text');
+      const btnPlayPause = document.getElementById('btn-play-pause');
+      const playIcon = document.getElementById('play-icon');
+      const playText = document.getElementById('play-text');
+      const orbPrimary = document.getElementById('orb-primary');
+      const orbSecondary = document.getElementById('orb-secondary');
+
+      // Glass Crystal Palettes
+      const CRYSTAL_THEMES = {
+        sapphire: {
+          glassCore: 'rgba(22, 42, 74, 0.62)',
+          glassEdge: 'rgba(8, 15, 30, 0.88)',
+          glassHighlight: 'rgba(186, 230, 253, 0.28)',
+          waveLight: 'rgba(125, 211, 252, 0.20)',
+          waveDark: 'rgba(7, 14, 28, 0.42)',
+          trackFill: 'rgba(10, 18, 34, 0.68)',
+          accent: '#38bdf8',
+          accentGlow: 'rgba(56, 189, 248, 0.85)',
+          satGlass: 'rgba(15, 26, 46, 0.72)',
+          satBorder: 'rgba(186, 230, 253, 0.45)',
+          orb1: 'radial-gradient(circle, rgba(56, 189, 248, 0.55), rgba(30, 58, 138, 0.1) 70%)',
+          orb2: 'radial-gradient(circle, rgba(245, 158, 11, 0.35), rgba(15, 23, 42, 0.05) 70%)'
+        },
+        amber: {
+          glassCore: 'rgba(92, 48, 22, 0.62)',
+          glassEdge: 'rgba(24, 11, 5, 0.90)',
+          glassHighlight: 'rgba(253, 230, 138, 0.30)',
+          waveLight: 'rgba(251, 191, 36, 0.22)',
+          waveDark: 'rgba(28, 12, 4, 0.45)',
+          trackFill: 'rgba(22, 11, 5, 0.72)',
+          accent: '#fbbf24',
+          accentGlow: 'rgba(251, 191, 36, 0.85)',
+          satGlass: 'rgba(28, 15, 8, 0.74)',
+          satBorder: 'rgba(253, 224, 71, 0.45)',
+          orb1: 'radial-gradient(circle, rgba(245, 158, 11, 0.55), rgba(120, 53, 15, 0.1) 70%)',
+          orb2: 'radial-gradient(circle, rgba(56, 189, 248, 0.35), rgba(15, 23, 42, 0.05) 70%)'
+        },
+        obsidian: {
+          glassCore: 'rgba(34, 39, 48, 0.65)',
+          glassEdge: 'rgba(9, 11, 15, 0.92)',
+          glassHighlight: 'rgba(255, 255, 255, 0.24)',
+          waveLight: 'rgba(226, 232, 240, 0.14)',
+          waveDark: 'rgba(0, 0, 0, 0.5)',
+          trackFill: 'rgba(10, 12, 16, 0.75)',
+          accent: '#e2e8f0',
+          accentGlow: 'rgba(255, 255, 255, 0.8)',
+          satGlass: 'rgba(15, 17, 22, 0.76)',
+          satBorder: 'rgba(255, 255, 255, 0.38)',
+          orb1: 'radial-gradient(circle, rgba(148, 163, 184, 0.45), rgba(15, 23, 42, 0.1) 70%)',
+          orb2: 'radial-gradient(circle, rgba(99, 102, 241, 0.35), rgba(15, 23, 42, 0.05) 70%)'
+        },
+        rose: {
+          glassCore: 'rgba(88, 32, 54, 0.60)',
+          glassEdge: 'rgba(24, 8, 16, 0.90)',
+          glassHighlight: 'rgba(251, 207, 232, 0.30)',
+          waveLight: 'rgba(244, 114, 182, 0.20)',
+          waveDark: 'rgba(26, 6, 15, 0.45)',
+          trackFill: 'rgba(24, 8, 16, 0.72)',
+          accent: '#f472b6',
+          accentGlow: 'rgba(244, 114, 182, 0.85)',
+          satGlass: 'rgba(30, 10, 20, 0.74)',
+          satBorder: 'rgba(251, 207, 232, 0.45)',
+          orb1: 'radial-gradient(circle, rgba(244, 114, 182, 0.50), rgba(131, 24, 67, 0.1) 70%)',
+          orb2: 'radial-gradient(circle, rgba(125, 211, 252, 0.35), rgba(15, 23, 42, 0.05) 70%)'
+        }
+      };
+
+      const SATELLITES = [
+        { id: 0, roman: 'DISC I',   hours: [1, 4, 7, 10] },
+        { id: 1, roman: 'DISC II',  hours: [2, 5, 8, 11] },
+        { id: 2, roman: 'DISC III', hours: [3, 6, 9, 12] }
+      ];
+
+      // State
+      let currentTheme = 'sapphire';
+      let isLiveSync = true;
+      let isPlaying = true;
+      let speedMultiplier = 1;
+      let simSecondsInDay = getActualSystemSeconds();
+      let lastTimestamp = performance.now();
+      let canvasSize = 530;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Interactive Dial Drag State
+      let isDragging = false;
+      let lastPointerAngle = 0;
+
+      // Detect Local Timezone Label
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        timezoneBadgeEl.textContent = tz ? tz.replace('_', ' ') : 'LOCAL TIME';
+      } catch (_) {
+        timezoneBadgeEl.textContent = 'LOCAL TIME';
+      }
+
+      function getActualSystemSeconds() {
+        const now = new Date();
+        return (
+          now.getHours() * 3600 +
+          now.getMinutes() * 60 +
+          now.getSeconds() +
+          now.getMilliseconds() / 1000
+        );
+      }
+
+      /**
+       * Pre-renders the translucent frosted crystal guilloché dial plate
+       */
+      function buildGlassDialCache(size) {
+        const theme = CRYSTAL_THEMES[currentTheme];
+        dialCacheCanvas.width = size * dpr;
+        dialCacheCanvas.height = size * dpr;
+        dCtx.save();
+        dCtx.scale(dpr, dpr);
+
+        const cx = size / 2;
+        const cy = size / 2;
+        const dialR = size * 0.415;
+
+        dCtx.beginPath();
+        dCtx.arc(cx, cy, dialR, 0, Math.PI * 2);
+        dCtx.clip();
+
+        // Translucent smoked sapphire glass gradient
+        const baseGrad = dCtx.createRadialGradient(
+          cx - dialR * 0.28,
+          cy - dialR * 0.28,
+          dialR * 0.04,
+          cx,
+          cy,
+          dialR
+        );
+        baseGrad.addColorStop(0, theme.glassHighlight);
+        baseGrad.addColorStop(0.45, theme.glassCore);
+        baseGrad.addColorStop(1, theme.glassEdge);
+        dCtx.fillStyle = baseGrad;
+        dCtx.fillRect(0, 0, size, size);
+
+        // Etched Crystal Guilloché Rosette Waves
+        const rings = 42;
+        const lobes = 24;
+        for (let rIdx = 1; rIdx <= rings; rIdx++) {
+          const baseR = (rIdx / rings) * dialR * 1.02;
+          const amp = size * 0.0038 * Math.sin((rIdx / rings) * Math.PI);
+          const phase = rIdx * 0.25;
+
+          dCtx.beginPath();
+          const steps = 220;
+          for (let s = 0; s <= steps; s++) {
+            const theta = (s / steps) * Math.PI * 2;
+            const r = baseR + Math.sin(theta * lobes + phase) * amp;
+            const x = cx + Math.cos(theta) * r;
+            const y = cy + Math.sin(theta) * r;
+            if (s === 0) dCtx.moveTo(x, y);
+            else dCtx.lineTo(x, y);
+          }
+          dCtx.closePath();
+          dCtx.lineWidth = 1;
+          dCtx.strokeStyle = rIdx % 2 === 0 ? theme.waveLight : theme.waveDark;
+          dCtx.stroke();
+        }
+
+        // Inner frosted bevel ring
+        dCtx.beginPath();
+        dCtx.arc(cx, cy, dialR - 1, 0, Math.PI * 2);
+        dCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        dCtx.lineWidth = 1.5;
+        dCtx.stroke();
+
+        dCtx.restore();
+      }
+
+      function handleResize() {
+        const container = document.getElementById('watch-container');
+        const rect = container.getBoundingClientRect();
+        canvasSize = Math.max(280, Math.floor(Math.min(rect.width, rect.height)));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = canvasSize * dpr;
+        canvas.height = canvasSize * dpr;
+        buildGlassDialCache(canvasSize);
+      }
+
+      function computeKinematics(totalSeconds) {
+        const normDay = ((totalSeconds % 86400) + 86400) % 86400;
+        const hours24 = Math.floor(normDay / 3600);
+        const minutes = Math.floor((normDay % 3600) / 60);
+        const seconds = normDay % 60;
+
+        const continuous12Hr = (normDay / 3600) % 12;
+        const hourIndex = Math.floor(continuous12Hr);
+        const hourFraction = continuous12Hr - hourIndex;
+
+        const activeHour = hourIndex === 0 ? 12 : hourIndex;
+        const nextHour = activeHour === 12 ? 1 : activeHour + 1;
+        const activeSatIndex = (activeHour - 1) % 3;
+
+        // Active satellite sweeps from -60° (00 min) to +60° (60 min)
+        const activeSatAngleDeg = -60 + hourFraction * 120;
+        const carrierAngleDeg = activeSatAngleDeg - activeSatIndex * 120;
+
+        return {
+          hours24,
+          minutes,
+          seconds,
+          hourFraction,
+          activeHour,
+          nextHour,
+          activeSatIndex,
+          carrierAngleDeg
+        };
+      }
+
+      function smoothStep(e0, e1, x) {
+        const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function renderWatch(kin) {
+        const theme = CRYSTAL_THEMES[currentTheme];
+        const size = canvasSize;
+        const cx = size / 2;
+        const cy = size / 2;
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, size, size);
+
+        const caseR = size * 0.465;
+        const bezelR = size * 0.450;
+        const dialR = size * 0.415;
+        const orbitR = size * 0.192;
+        const satR = size * 0.118;
+
+        // 1. Crystal Crown & Translucent Glass Lugs
+        drawGlassCrownAndLugs(cx, cy, caseR, kin.seconds);
+
+        // 2. Frosted Sapphire Outer Case & Specular Bezel Ring
+        drawGlassCaseBezel(cx, cy, caseR, bezelR, dialR);
+
+        // 3. Cached Translucent Etched-Glass Dial Plate
+        ctx.drawImage(dialCacheCanvas, 0, 0, size, size);
+
+        // 4. Skeletonized Balance Wheel & Gear Train Visible Beneath Glass
+        drawGlassEscapement(cx, cy, dialR, kin.seconds, theme);
+
+        // 5. Curved Frosted Glass Minute Track (00 to 60)
+        drawGlassMinuteArc(cx, cy, dialR, kin.hourFraction * 60, theme);
+
+        // 6. Planetary Glass Hour Satellites & Carrier Bridge
+        drawGlassSatellites(cx, cy, orbitR, satR, kin, theme);
+
+        // 7. Central Pinion & Luminous Sweep Seconds Hand
+        drawCenterPinionAndSeconds(cx, cy, size, kin.seconds, theme);
+
+        // 8. Domed Sapphire Crystal Specular Reflection
+        drawSapphireDomedGlare(cx, cy, dialR);
+
+        ctx.restore();
+      }
+
+      function drawGlassCrownAndLugs(cx, cy, caseR, seconds) {
+        const crownX = cx + caseR * 0.975;
+        const crownY = cy;
+        const crownW = caseR * 0.082;
+        const crownH = caseR * 0.20;
+
+        ctx.save();
+        // Translucent frosted glass & steel crown
+        const crownGrad = ctx.createLinearGradient(crownX, crownY - crownH / 2, crownX, crownY + crownH / 2);
+        crownGrad.addColorStop(0, 'rgba(255,255,255,0.45)');
+        crownGrad.addColorStop(0.5, 'rgba(148,163,184,0.25)');
+        crownGrad.addColorStop(1, 'rgba(255,255,255,0.35)');
+
+        ctx.fillStyle = crownGrad;
+        ctx.beginPath();
+        ctx.roundRect(crownX, crownY - crownH / 2, crownW, crownH, 5);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Knurling grooves
+        const shift = (seconds * 4) % 4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+        for (let y = -crownH * 0.4 + shift; y < crownH * 0.4; y += 4) {
+          ctx.beginPath();
+          ctx.moveTo(crownX + 1.5, crownY + y);
+          ctx.lineTo(crownX + crownW - 1.5, crownY + y);
+          ctx.stroke();
+        }
+
+        // Translucent Crystal Lugs
+        [-1.18, -1.96, 1.18, 1.96].forEach((angle) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(caseR * 0.87, -14);
+          ctx.lineTo(caseR * 1.06, -8);
+          ctx.lineTo(caseR * 1.06, 8);
+          ctx.lineTo(caseR * 0.87, 14);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function drawGlassCaseBezel(cx, cy, caseR, bezelR, dialR) {
+        // Outer Sapphire Glass Case Rim
+        const outerGrad = ctx.createLinearGradient(cx - caseR, cy - caseR, cx + caseR, cy + caseR);
+        outerGrad.addColorStop(0, 'rgba(255, 255, 255, 0.36)');
+        outerGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.08)');
+        outerGrad.addColorStop(1, 'rgba(255, 255, 255, 0.28)');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, caseR, 0, Math.PI * 2);
+        ctx.fillStyle = outerGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Stepped Frosted Glass Bezel Ring
+        const bezelGrad = ctx.createLinearGradient(cx + bezelR, cy - bezelR, cx - bezelR, cy + bezelR);
+        bezelGrad.addColorStop(0, 'rgba(255, 255, 255, 0.28)');
+        bezelGrad.addColorStop(0.45, 'rgba(15, 23, 42, 0.45)');
+        bezelGrad.addColorStop(1, 'rgba(255, 255, 255, 0.22)');
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, bezelR, 0, Math.PI * 2);
+        ctx.fillStyle = bezelGrad;
+        ctx.fill();
+
+        // Subtle 60-tick bezel chapter markings
+        for (let i = 0; i < 60; i++) {
+          const a = (i / 60) * Math.PI * 2;
+          const r1 = dialR + (bezelR - dialR) * 0.25;
+          const r2 = dialR + (bezelR - dialR) * (i % 5 === 0 ? 0.78 : 0.5);
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+          ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+          ctx.strokeStyle = i % 5 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.16)';
+          ctx.lineWidth = i % 5 === 0 ? 1.2 : 0.8;
+          ctx.stroke();
+        }
+      }
+
+      function drawGlassEscapement(cx, cy, dialR, seconds, theme) {
+        const bx = cx - dialR * 0.48;
+        const by = cy;
+        const br = dialR * 0.21;
+
+        ctx.save();
+        ctx.translate(bx, by);
+
+        // Recessed Frosted Glass Aperture
+        ctx.beginPath();
+        ctx.arc(0, 0, br, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(6, 10, 18, 0.55)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Oscillating Balance Wheel (28,800 vph = 4Hz)
+        ctx.rotate(Math.sin(seconds * Math.PI * 8) * 0.85);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, br * 0.75, 0, Math.PI * 2);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        for (let i = 0; i < 3; i++) {
+          const a = (i * Math.PI * 2) / 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * br * 0.75, Math.sin(a) * br * 0.75);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+
+        // Center Jewel
+        ctx.beginPath();
+        ctx.arc(0, 0, br * 0.16, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function drawGlassMinuteArc(cx, cy, dialR, exactMinute, theme) {
+        const startRad = (-60 * Math.PI) / 180;
+        const endRad = (60 * Math.PI) / 180;
+        const outerR = dialR * 0.965;
+        const innerR = dialR * 0.765;
+
+        ctx.save();
+
+        // Frosted Glass Sector Plate on the Right Arc
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, startRad - 0.055, endRad + 0.055, false);
+        ctx.arc(cx, cy, innerR, endRad + 0.055, startRad - 0.055, true);
+        ctx.closePath();
+        ctx.fillStyle = theme.trackFill;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        // Minute Ticks & 00–60 Scale
+        for (let m = 0; m <= 60; m++) {
+          const angleDeg = -60 + (m / 60) * 120;
+          const angleRad = (angleDeg * Math.PI) / 180;
+          const isMajor = m % 5 === 0;
+
+          const tIn = innerR + 2;
+          const tOut = innerR + (outerR - innerR) * (isMajor ? 0.34 : 0.20);
+
+          const isNear = Math.abs(m - exactMinute) < 1.25;
+
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(angleRad) * tIn, cy + Math.sin(angleRad) * tIn);
+          ctx.lineTo(cx + Math.cos(angleRad) * tOut, cy + Math.sin(angleRad) * tOut);
+          ctx.strokeStyle = isNear
+            ? theme.accent
+            : isMajor
+            ? 'rgba(255, 255, 255, 0.88)'
+            : 'rgba(255, 255, 255, 0.30)';
+          ctx.lineWidth = isMajor ? 1.8 : 1;
+          ctx.stroke();
+
+          if (isMajor) {
+            const labelR = innerR + (outerR - innerR) * 0.66;
+            const lx = cx + Math.cos(angleRad) * labelR;
+            const ly = cy + Math.sin(angleRad) * labelR;
+
+            ctx.save();
+            ctx.translate(lx, ly);
+            ctx.rotate(angleRad);
+            ctx.font = `${isNear ? '700' : '500'} ${Math.round(dialR * 0.068)}px "JetBrains Mono", monospace`;
+            ctx.fillStyle = isNear ? theme.accent : 'rgba(241, 245, 249, 0.9)';
+            if (isNear) {
+              ctx.shadowColor = theme.accentGlow;
+              ctx.shadowBlur = 10;
+            }
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(m < 10 ? `0${m}` : `${m}`, 0, 0);
+            ctx.restore();
+          }
+        }
+
+        // Brand Signature on Left Perimeter
+        ctx.save();
+        ctx.translate(cx - dialR * 0.78, cy);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = `600 ${Math.round(dialR * 0.056)}px "Cinzel", serif`;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.textAlign = 'center';
+        ctx.fillText('AETHERIS · GENÈVE', 0, 0);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawGlassSatellites(cx, cy, orbitR, satR, kin, theme) {
+        const { activeHour, activeSatIndex, carrierAngleDeg, hourFraction } = kin;
+
+        ctx.save();
+
+        SATELLITES.forEach((sat, idx) => {
+          const satCarrierDeg = carrierAngleDeg + idx * 120;
+          const satCarrierRad = (satCarrierDeg * Math.PI) / 180;
+
+          const sx = cx + Math.cos(satCarrierRad) * orbitR;
+          const sy = cy + Math.sin(satCarrierRad) * orbitR;
+          const isCurrent = idx === activeSatIndex;
+
+          // Determine hour assigned to this satellite
+          let targetHour;
+          if (isCurrent) {
+            targetHour = activeHour;
+          } else {
+            const diff = (idx - activeSatIndex + 3) % 3;
+            targetHour = diff === 1
+              ? (activeHour === 12 ? 1 : activeHour + 1)
+              : (activeHour === 1 ? 12 : activeHour - 1);
+          }
+
+          const slotIdx = sat.hours.indexOf(targetHour);
+          let satRotDeg = satCarrierDeg - slotIdx * 90;
+
+          // Smooth Maltese-cross star wheel indexing on the non-active side
+          const diffFromActive = (idx - activeSatIndex + 3) % 3;
+          if (diffFromActive === 2) {
+            satRotDeg -= smoothStep(0.15, 0.55, hourFraction) * 90;
+          }
+
+          // Frosted Glass Carrier Arm
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(sx, sy);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+          ctx.lineWidth = satR * 0.22;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+
+          // Satellite Glass Disc
+          ctx.save();
+          ctx.translate(sx, sy);
+
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 6;
+
+          const discGrad = ctx.createRadialGradient(-satR * 0.3, -satR * 0.3, satR * 0.08, 0, 0, satR);
+          discGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+          discGrad.addColorStop(0.55, theme.satGlass);
+          discGrad.addColorStop(1, 'rgba(5, 8, 15, 0.88)');
+
+          ctx.beginPath();
+          ctx.arc(0, 0, satR, 0, Math.PI * 2);
+          ctx.fillStyle = discGrad;
+          ctx.fill();
+
+          // Reset shadow for crisp crystal border
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetY = 0;
+
+          ctx.lineWidth = isCurrent ? 2 : 1.2;
+          ctx.strokeStyle = isCurrent ? theme.accent : theme.satBorder;
+          ctx.stroke();
+
+          // Inner Specular Ring
+          ctx.beginPath();
+          ctx.arc(0, 0, satR * 0.84, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.rotate((satRotDeg * Math.PI) / 180);
+
+          // 4 Hour Numerals & Pointer Pips
+          sat.hours.forEach((hVal, sIdx) => {
+            const sRad = (sIdx * 90 * Math.PI) / 180;
+            const isActiveNum = isCurrent && hVal === activeHour;
+
+            ctx.save();
+            ctx.rotate(sRad);
+
+            // Crystal Pointer Triangle
+            const tipR = satR * 1.09;
+            const baseR = satR * 0.89;
+            const halfW = satR * 0.095;
+
+            ctx.beginPath();
+            ctx.moveTo(tipR, 0);
+            ctx.lineTo(baseR, -halfW);
+            ctx.lineTo(baseR, halfW);
+            ctx.closePath();
+            ctx.fillStyle = isActiveNum ? theme.accent : 'rgba(255, 255, 255, 0.30)';
+            ctx.fill();
+
+            // Hour Numeral
+            ctx.translate(satR * 0.56, 0);
+            ctx.rotate(Math.PI / 2);
+
+            ctx.font = `${isActiveNum ? '700' : '500'} ${Math.round(satR * 0.42)}px "Cinzel", serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (isActiveNum) {
+              ctx.fillStyle = '#ffffff';
+              ctx.shadowColor = theme.accentGlow;
+              ctx.shadowBlur = 12;
+            } else {
+              ctx.fillStyle = 'rgba(226, 232, 240, 0.65)';
+            }
+
+            ctx.fillText(String(hVal), 0, 0);
+            ctx.restore();
+          });
+
+          // Center Crystal Hub
+          ctx.beginPath();
+          ctx.arc(0, 0, satR * 0.18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, 0, satR * 0.08, 0, Math.PI * 2);
+          ctx.fillStyle = '#090d16';
+          ctx.fill();
+
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function drawCenterPinionAndSeconds(cx, cy, size, seconds, theme) {
+        const hubR = size * 0.05;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        // Luminous Sweep Seconds Hand
+        const secRad = (seconds / 60) * Math.PI * 2 - Math.PI / 2;
+        ctx.save();
+        ctx.rotate(secRad);
+
+        ctx.shadowColor = theme.accentGlow;
+        ctx.shadowBlur = 8;
+
+        ctx.beginPath();
+        ctx.moveTo(-size * 0.07, 0);
+        ctx.lineTo(size * 0.25, 0);
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 1.6;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(-size * 0.052, 0, size * 0.013, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.restore();
+
+        // Frosted Glass & Steel Center Cap
+        const capGrad = ctx.createRadialGradient(-hubR * 0.3, -hubR * 0.3, 1, 0, 0, hubR);
+        capGrad.addColorStop(0, '#ffffff');
+        capGrad.addColorStop(0.55, '#cbd5e1');
+        capGrad.addColorStop(1, '#334155');
+
+        ctx.beginPath();
+        ctx.arc(0, 0, hubR, 0, Math.PI * 2);
+        ctx.fillStyle = capGrad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawSapphireDomedGlare(cx, cy, dialR) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, dialR, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Diagonal Domed Sapphire Crystal Glare
+        const glare = ctx.createLinearGradient(
+          cx - dialR * 0.85,
+          cy - dialR * 0.85,
+          cx + dialR * 0.5,
+          cy + dialR * 0.5
+        );
+        glare.addColorStop(0, 'rgba(255, 255, 255, 0.20)');
+        glare.addColorStop(0.32, 'rgba(255, 255, 255, 0.04)');
+        glare.addColorStop(0.33, 'rgba(255, 255, 255, 0.0)');
+        glare.addColorStop(1, 'rgba(186, 230, 253, 0.06)');
+
+        ctx.fillStyle = glare;
+        ctx.fillRect(cx - dialR, cy - dialR, dialR * 2, dialR * 2);
+        ctx.restore();
+      }
+
+      function updateTelemetry(kin) {
+        const h12 = kin.activeHour;
+        const hStr = h12 < 10 ? `0${h12}` : `${h12}`;
+        const mStr = kin.minutes < 10 ? `0${kin.minutes}` : `${kin.minutes}`;
+        const ampm = kin.hours24 >= 12 ? 'PM' : 'AM';
+
+        digitalTimeEl.innerHTML = `${hStr}:${mStr}<span class="text-xl text-sky-300 font-normal ml-1.5">${ampm}</span>`;
+        secondsDisplayEl.textContent = kin.seconds.toFixed(1);
+
+        // Live Calendar Date
+        const now = new Date();
+        dateDisplayEl.textContent = now.toLocaleDateString(undefined, {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+
+        statDiscEl.textContent = SATELLITES[kin.activeSatIndex].roman;
+        statMinuteEl.textContent = `${mStr} / 60`;
+        statNextEl.textContent = `${kin.nextHour} → 00`;
+
+        if (document.activeElement !== timeScrubber) {
+          timeScrubber.value = Math.floor(simSecondsInDay % 43200);
+        }
+      }
+
+      function animate(now) {
+        const dt = Math.min((now - lastTimestamp) / 1000, 0.1);
+        lastTimestamp = now;
+
+        if (isLiveSync) {
+          simSecondsInDay = getActualSystemSeconds();
+        } else if (isPlaying && !isDragging) {
+          simSecondsInDay = (simSecondsInDay + dt * speedMultiplier) % 86400;
+        }
+
+        const kin = computeKinematics(simSecondsInDay);
+        renderWatch(kin);
+        updateTelemetry(kin);
+
+        requestAnimationFrame(animate);
+      }
+
+      function enterManualMode() {
+        if (isLiveSync) {
+          isLiveSync = false;
+          liveDot.classList.remove('bg-emerald-400', 'animate-pulse', 'shadow-[0_0_8px_#34d399]');
+          liveDot.classList.add('bg-amber-400');
+          liveStatusText.textContent = 'CALIBRATING';
+          btnLiveSync.classList.remove('text-emerald-300');
+          btnLiveSync.classList.add('text-amber-300');
+        }
+      }
+
+      function syncToLiveTime() {
+        isLiveSync = true;
+        isPlaying = true;
+        speedMultiplier = 1;
+        simSecondsInDay = getActualSystemSeconds();
+
+        liveDot.classList.remove('bg-amber-400');
+        liveDot.classList.add('bg-emerald-400', 'animate-pulse', 'shadow-[0_0_8px_#34d399]');
+        liveStatusText.textContent = 'LIVE SYNC';
+        btnLiveSync.classList.remove('text-amber-300');
+        btnLiveSync.classList.add('text-emerald-300');
+
+        playIcon.textContent = '❚❚';
+        playText.textContent = 'Running';
+        highlightSpeedButton(1);
+      }
+
+      function highlightSpeedButton(speed) {
+        document.querySelectorAll('.speed-btn').forEach((btn) => {
+          const s = Number(btn.dataset.speed);
+          if (s === speed) {
+            btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium bg-white/20 text-white border border-white/20 transition cursor-pointer';
+          } else {
+            btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-400 hover:text-white transition cursor-pointer';
+          }
+        });
+      }
+
+      // Scrubber Control
+      timeScrubber.addEventListener('input', (e) => {
+        enterManualMode();
+        const isPM = simSecondsInDay >= 43200;
+        simSecondsInDay = (isPM ? 43200 : 0) + Number(e.target.value);
+      });
+
+      // Play/Pause Toggle
+      btnPlayPause.addEventListener('click', () => {
+        if (isLiveSync) {
+          enterManualMode();
+          isPlaying = false;
+        } else {
+          isPlaying = !isPlaying;
+        }
+        playIcon.textContent = isPlaying ? '❚❚' : '▶';
+        playText.textContent = isPlaying ? 'Running' : 'Paused';
+      });
+
+      // Speed Multiplier Buttons
+      document.querySelectorAll('.speed-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const s = Number(btn.dataset.speed);
+          speedMultiplier = s;
+          highlightSpeedButton(s);
+          if (s === 1 && isLiveSync) return;
+          enterManualMode();
+          isPlaying = true;
+          playIcon.textContent = '❚❚';
+          playText.textContent = 'Running';
+        });
+      });
+
+      // Sync Live Buttons
+      btnLiveSync.addEventListener('click', syncToLiveTime);
+      btnResetLive.addEventListener('click', syncToLiveTime);
+
+      // Crystal Theme Switcher
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentTheme = btn.dataset.theme;
+          const theme = CRYSTAL_THEMES[currentTheme];
+          orbPrimary.style.background = theme.orb1;
+          orbSecondary.style.background = theme.orb2;
+
+          document.querySelectorAll('.theme-btn').forEach((b) => {
+            if (b.dataset.theme === currentTheme) {
+              b.className = 'theme-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-white/15 text-white border border-white/20 transition cursor-pointer';
+            } else {
+              b.className = 'theme-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition cursor-pointer';
+            }
+          });
+
+          buildGlassDialCache(canvasSize);
+        });
+      });
+
+      // Interactive Circular Drag on Watch Dial
+      function getPointerAngle(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return Math.atan2(
+          clientY - (rect.top + rect.height / 2),
+          clientX - (rect.left + rect.width / 2)
+        );
+      }
+
+      canvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        lastPointerAngle = getPointerAngle(e.clientX, e.clientY);
+        enterManualMode();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const a = getPointerAngle(e.clientX, e.clientY);
+        let delta = a - lastPointerAngle;
+        if (delta > Math.PI) delta -= Math.PI * 2;
+        if (delta < -Math.PI) delta += Math.PI * 2;
+        lastPointerAngle = a;
+        simSecondsInDay = (simSecondsInDay + (delta / (Math.PI * 2)) * 10800 + 86400) % 86400;
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastPointerAngle = getPointerAngle(e.touches[0].clientX, e.touches[0].clientY);
+          enterManualMode();
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (!isDragging || e.touches.length !== 1) return;
+        const a = getPointerAngle(e.touches[0].clientX, e.touches[0].clientY);
+        let delta = a - lastPointerAngle;
+        if (delta > Math.PI) delta -= Math.PI * 2;
+        if (delta < -Math.PI) delta += Math.PI * 2;
+        lastPointerAngle = a;
+        simSecondsInDay = (simSecondsInDay + (delta / (Math.PI * 2)) * 10800 + 86400) % 86400;
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        isDragging = false;
+      });
+
+      window.addEventListener('resize', handleResize);
+      window.onload = function () {
+        handleResize();
+        simSecondsInDay = getActualSystemSeconds();
+        lastTimestamp = performance.now();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
